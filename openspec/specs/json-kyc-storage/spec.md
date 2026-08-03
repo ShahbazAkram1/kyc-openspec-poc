@@ -1,5 +1,8 @@
-## ADDED Requirements
+# json-kyc-storage Specification
 
+## Purpose
+TBD - created by archiving change simplify-kyc-json-storage. Update Purpose after archive.
+## Requirements
 ### Requirement: Initialize local JSON storage
 The system SHALL store KYC records in a local JSON file whose default path is `data/kyc-requests.json`. The system MUST create the parent directory and file automatically when they do not exist. A missing file, a newly created file, or an existing zero-length or whitespace-only file MUST be treated as an empty collection.
 
@@ -84,6 +87,13 @@ The system MUST serialize JSON repository reads and writes with one simple in-pr
 #### Scenario: Concurrent review and read in one process
 - **WHEN** a read occurs while one application instance is persisting an approval or rejection
 - **THEN** the read observes a complete collection before or after the update and the JSON file remains valid
+
+### Requirement: Fail clearly for malformed JSON storage
+The repository SHALL fail with a descriptive error when the storage file is non-empty but contains invalid or malformed JSON. The repository MUST NOT silently treat malformed non-empty content as an empty collection.
+
+#### Scenario: Read malformed non-empty storage
+- **WHEN** the repository reads a non-empty storage file containing invalid or malformed JSON
+- **THEN** the repository fails with a descriptive error and does not treat the stored content as an empty collection
 
 ### Requirement: Limit storage to POC use
 The system MUST document that JSON flat-file storage is not production-grade, is safe only within one application process, and MUST be used only with synthetic data. The implementation MUST NOT introduce a database, cache, event system, message broker, cloud storage, or external persistence service.

@@ -185,6 +185,19 @@ class KycApiIntegrationTest {
     }
 
     @Test
+    void rejectsNonNumericIdUsingCommonErrorContract() throws Exception {
+        mockMvc.perform(get("/api/kyc-requests/not-a-number"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
+                .andExpect(jsonPath("$.message")
+                        .value("Invalid ID format: 'not-a-number' is not a valid numeric ID."))
+                .andExpect(jsonPath("$", not(hasKey("fieldErrors"))))
+                .andExpect(jsonPath("$", not(hasKey("timestamp"))))
+                .andExpect(jsonPath("$", not(hasKey("stackTrace"))));
+    }
+
+    @Test
     void returnsNotFoundContractForEveryEndpointThatReferencesAnId() throws Exception {
         for (var request : new org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder[]{
                 get("/api/kyc-requests/999999"),
